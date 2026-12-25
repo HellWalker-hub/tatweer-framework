@@ -1,6 +1,6 @@
 # 🛰️ Sahar-Connect: Desert Emergency Dispatch
 
-**Tatweer Hackathon 2026 Submission** | **Track:** Solutions for rural communities (Challenge 2)
+**🥉 3rd place, Tatweer Hackathon 2026** | **Track:** Solutions for rural communities (Challenge 2) | **[Watch the demo](https://youtu.be/-6pGISJEB1Y)**
 
 Sahar-Connect is an offline-first, edge-native dispatch framework designed to shorten the gap
 between a critical need arising in a dispersed rural setting and the right response reaching the
@@ -33,7 +33,7 @@ the nearest available responder without a cloud round-trip.
 **Testable claims (falsifiability):**
 - **Claim 1 — Dispatch needs no external map API.** The closest responder is computed with the
   pure Haversine formula over stored coordinates, in milliseconds, using only the Python standard
-  library. *Verify:* `pytest` runs the `routing.py` unit tests (4/4) asserting distance and
+  library. *Verify:* `python -m pytest -q` runs the `routing.py` unit tests (4/4) asserting distance and
   nearest-responder correctness.
 - **Claim 2 — Capture and dispatch work fully offline.** Alerts are written to a local SQLite
   store and dispatched by local math; no internet is required for the core flow. *Verify:*
@@ -54,7 +54,7 @@ centre or local telecom mast. It uses standard Python libraries — no GPU, no e
 ## 5. Scalability After the Hackathon (Criterion 5)
 Built for the Al Qua'a pilot, but the architecture is inherently replicable. Each community runs
 its own self-contained edge node; scaling means deploying another node elsewhere (e.g. Liwa or
-Madinat Zayed). When connectivity allows, the sync engine pushes incident logs up to a central
+Madinat Zayed). When connectivity allows, the sync engine is designed to push incident logs up to a central
 municipal server — creating a resilient, nation-wide rural safety net from independent local nodes.
 
 ---
@@ -85,7 +85,7 @@ Every claim here is checkable, and the checks live in this repo:
 
 | Claim | Evidence | Verify it yourself |
 |---|---|---|
-| The routing math is correct | 4/4 unit tests on Haversine + nearest-responder | `pytest -q` |
+| The routing math is correct | 4/4 unit tests on Haversine + nearest-responder | `python -m pytest -q` |
 | Dispatch is effectively instant | nearest responder over 53 nodes in **~0.04 ms** (mean; p95 0.047 ms) on dev hardware; the algorithm is O(n) over a few dozen nodes, so it stays sub-millisecond on the Pi | `src/edge_api/routing.py` |
 | It works with **zero internet** | a phone alert raised with the **Ethernet physically unplugged** was logged to the Pi's local DB (alert `id:5`) | unplug test → `curl http://10.42.0.1:8000/alerts` |
 | It runs on cheap hardware | measured on a Pi 4 B: 358 MB RAM, ~24 s boot, 43 °C, ~5 W | `free -h`, `systemd-analyze`, `vcgencmd measure_temp` |
@@ -102,6 +102,8 @@ We'd rather show our edges than oversell them. What is **not** done yet:
 - **The SMS is a simulated payload, not a live send.** We generate the exact message an SMS gateway
   (e.g. Twilio) would send and label it as such in the UI; wiring a real gateway needs connectivity
   and an account, which we deliberately left out to keep the core fully offline.
+- **Cloud sync is a stub.** The sync worker finds unsynced alerts and marks them as sent, but the upload
+  itself is simulated because there is no central server yet.
 - **No field testing with real users yet.** Our evidence is technical (tests, hardware metrics,
   offline verification) — not a user study. A pilot with real Al Qua'a residents is the next step,
   and we don't yet have a measured local baseline (e.g. current response times) to quantify impact.
@@ -163,7 +165,7 @@ pip install -r requirements.txt
 
 **2. Run the tests** (verifies the offline routing math — Claim 1)
 ```bash
-pytest -q          # expect: 4 passed
+python -m pytest -q          # expect: 4 passed
 ```
 
 **3. Seed the Al Qua'a database** (53 responder nodes + sample alerts)
@@ -216,8 +218,6 @@ tar --exclude='.venv' --exclude='__pycache__' --exclude='*.db' --exclude='.git' 
 ```
 
 ---
-
-## 🎥 Demo
 
 ## 🎥 Watch the Live Edge-Hardware Demo
 **[Click here to watch the offline hardware demonstration](https://youtu.be/-6pGISJEB1Y)**
